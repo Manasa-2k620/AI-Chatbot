@@ -1,0 +1,25 @@
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+env/
+
+# Environment variables
+.env
+*.env
+
+# React
+node_modules/
+dist/
+
+# Django
+staticfiles/
+media/
+
+# IDE
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
