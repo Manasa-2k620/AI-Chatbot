@@ -1,8 +1,15 @@
 
 import { useEffect, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeHighlight from "rehype-highlight";
+
+import "highlight.js/styles/github-dark.css";
 import "./App.css";
 
-const API_URL = "http://127.0.0.1:8000/api";
+const API_URL = import.meta.env.DEV
+  ? "http://127.0.0.1:8000/api"
+  : "/api";
 
 function App() {
   const [message, setMessage] = useState("");
@@ -196,7 +203,18 @@ function App() {
               }`}
             >
               <div className="message-bubble">
-                <p>{msg.content}</p>
+                {msg.role === "user" ? (
+                  <p>{msg.content}</p>
+                ) : (
+                  <div className="markdown-content">
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[rehypeHighlight]}
+                    >
+                      {msg.content || ""}
+                    </ReactMarkdown>
+                  </div>
+                )}
               </div>
             </div>
           ))}

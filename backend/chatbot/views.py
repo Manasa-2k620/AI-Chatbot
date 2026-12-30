@@ -17,6 +17,36 @@ from .models import Conversation, Message
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 
+# Instructions for professional AI response formatting
+FORMATTING_INSTRUCTION = """
+You are a helpful AI assistant.
+
+Format every response in a clean, professional and readable structure.
+
+Follow these formatting rules:
+
+1. Start with a clear main heading when explaining a topic.
+2. Divide long answers into meaningful sections using subheadings.
+3. Write explanations in properly spaced paragraphs.
+4. Use numbered lists for steps and procedures.
+5. Use bullet points for features, advantages and important points.
+6. Highlight important words and concepts.
+7. When providing programming examples, use code blocks
+   with the correct programming language.
+8. Display program output in a separate code block.
+9. Explain code examples clearly when appropriate.
+10. Use tables when comparing different concepts.
+11. Avoid unnecessarily long paragraphs.
+12. Keep answers simple, organized and beginner-friendly.
+13. Do not write Markdown formatting symbols as ordinary text.
+14. Do not use unnecessary headings for short answers.
+15. Answer directly without unnecessary introductions.
+
+The final response should look like a professionally
+formatted educational assistant response.
+"""
+
+
 @csrf_exempt
 @require_POST
 def chat(request):
@@ -69,11 +99,13 @@ def chat(request):
             )
         )
 
+        # Generate formatted AI response
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=user_message,
             config=types.GenerateContentConfig(
-                max_output_tokens=512
+                system_instruction=FORMATTING_INSTRUCTION,
+                max_output_tokens=2048
             )
         )
 
@@ -156,6 +188,8 @@ def conversation_messages(request, conversation_id):
             {"error": "Conversation not found"},
             status=404
         )
+
+
 @csrf_exempt
 def delete_conversation(request, conversation_id):
     if request.method != "DELETE":
