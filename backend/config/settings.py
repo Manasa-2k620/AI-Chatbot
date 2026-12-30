@@ -2,11 +2,11 @@
 import os
 from pathlib import Path
 
+import certifi
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 load_dotenv(BASE_DIR / ".env")
 
 
@@ -23,10 +23,7 @@ if not DEBUG and SECRET_KEY.startswith("django-insecure"):
         "Set a secure DJANGO_SECRET_KEY in production."
     )
 
-ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 render_hostname = os.getenv("RENDER_EXTERNAL_HOSTNAME")
 
@@ -34,6 +31,7 @@ if render_hostname:
     ALLOWED_HOSTS.append(render_hostname)
 
 extra_hosts = os.getenv("ALLOWED_HOSTS", "")
+
 ALLOWED_HOSTS.extend(
     host.strip() for host in extra_hosts.split(",") if host.strip()
 )
@@ -47,10 +45,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-
     "rest_framework",
     "corsheaders",
-
     "chatbot",
 ]
 
@@ -90,22 +86,24 @@ TEMPLATES = [
     },
 ]
 
-
 WSGI_APPLICATION = "config.wsgi.application"
 
 
-# DATABASE
+# DATABASE - TiDB CLOUD
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.mysql",
+       "ENGINE": "django_tidb",
         "NAME": os.getenv("DB_NAME", "ai_chatbot"),
-        "USER": os.getenv("DB_USER", "root"),
-        "PASSWORD": os.getenv("DB_PASSWORD", ""),
-        "HOST": os.getenv("DB_HOST", "localhost"),
-        "PORT": os.getenv("DB_PORT", "3306"),
+        "USER": os.getenv("DB_USER"),
+        "PASSWORD": os.getenv("DB_PASSWORD"),
+        "HOST": os.getenv("DB_HOST"),
+        "PORT": os.getenv("DB_PORT", "4000"),
         "CONN_MAX_AGE": 60,
         "OPTIONS": {
             "charset": "utf8mb4",
+            "ssl_ca": certifi.where(),
+            "ssl_verify_cert": True,
+            "ssl_verify_identity": True,
         },
     }
 }
@@ -130,17 +128,13 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # LANGUAGE AND TIME
 LANGUAGE_CODE = "en-us"
-
 TIME_ZONE = "Asia/Kolkata"
-
 USE_I18N = True
-
 USE_TZ = True
 
 
 # STATIC FILES
 STATIC_URL = "/static/"
-
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STATICFILES_DIRS = (
