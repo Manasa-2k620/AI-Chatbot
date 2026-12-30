@@ -18,6 +18,7 @@ function App() {
   const [conversationId, setConversationId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     loadConversations();
@@ -92,6 +93,7 @@ function App() {
       const data = await response.json();
       setConversationId(id);
       setMessages(data.messages || []);
+      setSidebarOpen(false);
     } catch (err) {
       setError(err.message);
     }
@@ -140,11 +142,20 @@ function App() {
     setMessages([]);
     setMessage("");
     setError("");
+    setSidebarOpen(false);
   }
 
   return (
     <div className="app-container">
-      <aside className="sidebar">
+      {sidebarOpen && (
+        <button
+          className="sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close menu"
+        />
+      )}
+
+      <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <h2 className="logo">✦ AI Chatbot</h2>
 
         <button className="new-chat-btn" onClick={newChat}>
@@ -184,6 +195,14 @@ function App() {
 
       <main className="chat-area">
         <header className="chat-header">
+          <button
+            className="menu-btn"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open chat history"
+          >
+            ☰
+          </button>
+
           <h2>AI Assistant</h2>
         </header>
 
